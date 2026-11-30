@@ -6,6 +6,8 @@ An agent-agnostic reference implementation for AI-native project management on G
 
 Start with the [development board](https://github.com/users/niikei/projects/1). Open an issue to see its outcome, dependencies and review evidence. The [v0.1 scope](https://github.com/niikei/agentic-pm/issues/5) and [candidate handoff](https://github.com/niikei/agentic-pm/issues/7) show the process on this repository.
 
+Open the [schedule roadmap](https://github.com/users/niikei/projects/1/views/3) to see dated work. An item's **Schedule basis** tells you whether its date is a forecast, a commitment or a check-in. See [how to maintain the schedule](docs/lifecycle.md#maintain-the-schedule).
+
 To try it, follow the [browser walkthrough](docs/lifecycle.md) or give your agent the [project-cycle skill](.agents/skills/github-project-cycle/SKILL.md). Codex is the first implementation exercised against the live Project. GitHub Copilot and Claude Code are optional integration targets. See the [agent profiles and validation evidence](docs/agent-profiles.md) and the [roadmap](docs/research/planning-and-reporting.md#prioritized-roadmap).
 
 ## Open this project's work desk
