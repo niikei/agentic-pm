@@ -32,6 +32,12 @@ Use only directories approved for the selected AI session. Select a single note,
 
 Open the private workspace folder in your approved agent. Initialization writes a local `AGENTS.md` with the CLI path and recovery commands. In a tool that reads this file automatically, start with “What should I work on today?” In another tool, select that file as context. For an older workspace, run `node workspace/cli.mjs $desk guide` once. The command preserves an existing guide. After moving the software checkout, update the CLI path in your private guide.
 
+### Use the desk as your personal assistant
+
+For the first session, point the agent to the projects and records you want it to organize. For example: “My work is split between the launch and support teams. Read these two notes folders, organize my commitments by project and tell me what I can do first. Keep questions about ownership in my inbox.” Supply new meeting decisions or corrections as they arrive. The private desk retains them for the next session.
+
+In the morning, ask “What should I start with today, and what needs someone else's decision?” When a draft finishes early, ask “The draft is done. What can I move forward now?” The agent can use the latest evidence to bring forward preparation, keep the approval with the person who owns it and draft a separate update for your manager. On an existing desk with a customized local `AGENTS.md`, you can add this morning routine there.
+
 ## Try the desk for five working days
 
 Use the [participant card](../trials/five-day/card.md) to compare an ordinary morning with a desk-assisted one. From the installed source directory, copy the blank card once into your initialized private desk. In PowerShell, this copy preserves an existing card by refusing to overwrite it.

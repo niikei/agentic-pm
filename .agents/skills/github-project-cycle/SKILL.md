@@ -35,6 +35,8 @@ gh api --paginate 'repos/OWNER/REPO/issues/NUMBER/dependencies/blocked_by?per_pa
 
 If the adopting Project uses a dated roadmap, read its scheduling fields alongside priority and dependencies. Identify whether the next date means a forecast, a confirmed commitment or a check-in. When replanning, update the existing item, record the reason on the issue and clear withdrawn dates. Keep undated work discoverable in triage. Only change an approved deadline with authority from its owner.
 
+When work finishes early or a prerequisite clears, verify the result and pick up the highest-priority ready work within the approved scope, even if its forecast start or next check-in is later. Record the actual progress and revise affected forecasts. If an action still needs approval, an external input or an agreed execution window, record that condition on the issue and continue independent work.
+
 Take `OWNER/REPO` from the GitHub issue or repository URL for the authorized work. In a checkout with both fork and upstream remotes, the GitHub CLI default can point to either repository. Use the chosen slug in the repository and milestone queries, and its `OWNER` in the Project lookup. Confirm the repository is public and choose the Project and milestone to plan.
 
 ```sh
