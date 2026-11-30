@@ -14,6 +14,8 @@ Give your agent the repository link and one question about your project. For a f
 | What did we decide, and when should I check again? | Compare the dated passages in the selected notes. Cite the file and heading for the latest decision, what it supersedes and any agreed check-in. [Decision note](#start-private-work-with-one-decision-note)                                         |
 | What should my manager hear this week?             | Read the last update and the decisions since then. Draft the change, its effect and any decision the reader needs to make. Use sources that reader may see. [Writing brief](.agents/skills/project-materials/SKILL.md#compose-for-the-reader)        |
 
+For a handoff, cite the original decision with a comment permalink or a Markdown link relative to the project folder, including the dated heading when available, so the next operator can open it from their own copy.
+
 For example, suppose Monday's note forecasts a Friday delivery and Wednesday's minutes move Friday to a review, leaving delivery open. A handoff could say: “Friday is the review. Delivery is undecided (Wednesday minutes, ‘Schedule’). I suggest confirming the delivery forecast at the review.” If the agent has only this repository link, it should ask for the destination record or a shareable excerpt before drawing conclusions about your project.
 
 ## Follow a delivery
