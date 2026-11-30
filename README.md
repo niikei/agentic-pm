@@ -39,6 +39,8 @@ Keep a Markdown note in a private folder or an existing Obsidian vault. Give you
 
 When updating the note, label suggested follow-ups as proposals. For example, “waiting for the supplier’s quote” records the current state. Logging its amount on arrival is a proposed action until someone agrees to it. [Morning handoff trial](https://github.com/niikei/agentic-pm/issues/150).
 
+To use a local copy on a work PC as a personal assistant across projects, follow the [private desk setup](docs/private-workspace.md#set-up-on-windows) and [morning briefing](docs/private-workspace.md#use-the-desk-as-your-personal-assistant).
+
 Choose the [private work desk](docs/private-workspace.md) when you want to flag changes to cited files on refresh or regenerate a separate manager brief and a personal agenda from the same records. [Decision note and desk comparison](https://github.com/niikei/agentic-pm/issues/148).
 
 ## Try a daily plan in your own checkout

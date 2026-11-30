@@ -62,6 +62,14 @@ Set **Start date** and **Target date** for a window. For a single meeting or che
 
 At intake or when the plan changes, update the existing item's fields in the Project sidebar. Record what changed and why on the issue. Clear a withdrawn date, and clear **Schedule basis** when both dates are unknown. At the next planning review, inspect elapsed forecasts and check-ins, record the outcome, and set another date only if the evidence supports it.
 
+### When work finishes early
+
+Verify the issue's acceptance criteria, record when the work finished and recheck the issues it unblocks. Start the next authorized, ready task in priority order, even if its forecast start is next week. Update the affected forecasts while the reason for the change is fresh.
+
+For example, if an upstream fix arrives on Tuesday ahead of Friday's check-in, verify it on Tuesday and clear the check-in once its question is answered. If publication needs a manager's decision, leave publication pending, record the decision needed and continue with independent work. Keep any agreed release window for the release itself.
+
+### Edit the schedule from the CLI
+
 An agent with Project write access can make the same edits with GitHub CLI. Set `issue_url` to the issue being scheduled and `review_date` to its agreed check-in in `YYYY-MM-DD` format. Substitute the adopting Project's owner and number.
 
 ```sh
