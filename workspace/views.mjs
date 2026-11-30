@@ -105,7 +105,7 @@ export function workDesk(db, project, asOf) {
   return desk;
 }
 
-export function agenda(desk, all = false) {
+export function agenda(desk, all = false, hasBoards = false) {
   const lines = [
     `# ${md(desk.project)}の仕事メモ`,
     "",
@@ -135,7 +135,7 @@ export function agenda(desk, all = false) {
     }
   }
   section(
-    "次にやること",
+    hasBoards ? "私用デスクに記録した次の行動" : "次にやること",
     desk.next ? [actionRow(desk.next)] : [],
     "着手できる次の行動は未記録です。",
   );

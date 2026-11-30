@@ -1,5 +1,11 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import {
+  boardAgenda,
+  linkBoard,
+  linkedBoards,
+  unlinkBoard,
+} from "./boards.mjs";
 import { confirmMove, noteChanges } from "./changes.mjs";
 import { writeGuide } from "./guide.mjs";
 import { capture, publishCaptured, scanNotes } from "./intake.mjs";
@@ -23,6 +29,9 @@ const usage = `node workspace/cli.mjs WORKSPACE COMMAND [arguments]
   register PROJECT NAME [ABSOLUTE_DIRECTORY ...]
   shared ABSOLUTE_DIRECTORY [...]
   projects
+  link-board PROJECT PROJECT_URL [PARENT_PROJECT_URL]
+  unlink-board PROJECT_URL
+  boards [PROJECT]
   locate FILE
   inspect ABSOLUTE_FILE
   review [PROJECT]
@@ -37,14 +46,14 @@ const usage = `node workspace/cli.mjs WORKSPACE COMMAND [arguments]
   okf-refresh DIRECTORY PROJECT
   bundles
   desk [PROJECT]
-  agenda [PROJECT] [--all]
+  agenda [PROJECT] [--all] [--team]
   manager [PROJECT]
 
 Optional capture fields in changes:
   focusDate: "YYYY-MM-DD" for an explicitly selected day's priority
   question: a string, {"text":"...","owner":"..."} for a named contact, or null to clear`;
 const [directory, command, ...args] = process.argv.slice(2);
-function run() {
+async function run() {
   if (directory === "--help") return usage;
   if (!directory || !command) throw new Error(usage);
   if (command === "init" && !args.length) {
@@ -68,6 +77,16 @@ function run() {
           register(db, "inbox", "未整理", args);
           return projects(db);
         }
+        break;
+      case "link-board":
+        if (args.length === 2 || args.length === 3)
+          return linkBoard(db, ...args);
+        break;
+      case "unlink-board":
+        if (args.length === 1) return unlinkBoard(db, args[0]);
+        break;
+      case "boards":
+        if (args.length <= 1) return linkedBoards(db, args[0]);
         break;
       case "projects":
         if (!args.length) return projects(db);
@@ -146,13 +165,18 @@ function run() {
         const { values, positionals } = parseArgs({
           args,
           allowPositionals: true,
-          options: { all: { type: "boolean" } },
+          options: { all: { type: "boolean" }, team: { type: "boolean" } },
         });
-        if (positionals.length <= 1)
-          return agenda(
+        if (positionals.length <= 1) {
+          const boards = linkedBoards(db, positionals[0]);
+          const local = agenda(
             workDesk(db, positionals[0], new Date().toISOString()),
             values.all,
+            boards.length > 0,
           );
+          const linked = await boardAgenda(boards, values);
+          return linked ? `${local}\n${linked}` : local;
+        }
         break;
       }
       case "bundles":
@@ -180,7 +204,7 @@ function run() {
 }
 
 try {
-  const result = run();
+  const result = await run();
   console.log(
     typeof result === "string" ? result : JSON.stringify(result, null, 2),
   );

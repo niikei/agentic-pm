@@ -72,6 +72,24 @@ When a document proposes a date or the user requests an AI forecast, keep it in 
 
 For a fixed appointment, record `meeting` with an ISO 8601 `start` and an optional `end`, both with a timezone offset. For example, a calendar showing December 2 from 10:30 to 11:00 JST supplies `{"start":"2026-12-02T10:30:00+09:00","end":"2026-12-02T11:00:00+09:00"}`. Upcoming and ongoing meetings have their own list in the desk and agenda. Preserve an unknown purpose or project as a question. Use a work deadline only when a source confirms the delivery commitment.
 
+## Link existing Projects to one private desk
+
+Tell the agent once which GitHub.com boards and reference folders it may use. For example, “Group these two Projects under Delivery, with the second inside the first. This separate folder is our reference library. Tomorrow I want to ask what to do first.” The agent can use the existing GitHub CLI login with read access to those Projects and their items. Choose the signed-in account whose assignments the morning question concerns.
+
+```powershell
+node workspace/cli.mjs $desk register delivery "Delivery"
+node workspace/cli.mjs $desk link-board delivery $parentProjectUrl
+node workspace/cli.mjs $desk link-board delivery $childProjectUrl $parentProjectUrl
+node workspace/cli.mjs $desk shared $referenceDirectory
+node workspace/cli.mjs $desk agenda
+```
+
+The parent relationship is private to this desk. A Project view URL enrolls its whole board, including items outside the saved view. For a request restricted to one view, consult the selected view directly. The desk stores each canonical board URL once. List the hierarchy offline with `boards`. Remove a private link with `unlink-board URL`, starting with the children. Reference folders appear under `projects`. The agent can consult a relevant file with `inspect` and cite its heading. Registering a directory creates zero tasks.
+
+On each morning read, the agenda shows personal actions and queries open, non-archived board items assigned to the signed-in account. The agent compares candidates against the original decisions and prerequisites. For team questions, `agenda delivery --team` includes unassigned and other people's work. The default reads up to five matches per board and reports coverage. Use `--all` with either scope to page through the remaining matches. Issues on multiple boards appear once with each board's Status. Read the native record for custom fields, review requests and details behind the team's status.
+
+A board that cannot be read is marked in the agenda. The local agenda remains available. Remote titles and statuses live only in that command's output. The HTML desk, OKF notes and manager draft contain saved local material. Existing workspaces gain board support on first enrollment. Agent-driven trials and the upstream research are recorded in [the portfolio issue](https://github.com/niikei/agentic-pm/issues/165).
+
 ## Work across code repositories
 
 Use the project registry to select the authorized checkout for a coding task. Read its repository instructions and current changes. Run its normal tests, then record what passed with the repository, commit or file and observation date. A task can cite work in several repositories through updates to the same item. Each repository keeps its own branches and review process.
