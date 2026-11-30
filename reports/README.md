@@ -1,5 +1,7 @@
 # Report catalog
 
+See [agentic-pm's own roadmap](examples/agentic-pm-roadmap.md) for a dated example using this project's release, issues and schedule.
+
 Choose an edition, open the local gallery, or copy a definition to make a team-owned version. The examples run offline from a synthetic project snapshot. Source titles stay in their original language. The sample links to the [synthetic field notes](examples/field-notes.md).
 
 | Edition                                                           | Reader and purpose                                                                    | Output            |
