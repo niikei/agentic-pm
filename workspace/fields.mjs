@@ -4,6 +4,7 @@ export const labels = {
   forecast: "仮の見通し",
   status: "作業状態",
   nextAction: "次の行動",
+  focusDate: "優先する日",
   question: "要確認",
   dueDate: "確定期限",
   followUp: "次回確認日",

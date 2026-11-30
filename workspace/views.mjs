@@ -6,20 +6,28 @@ import { buildDesk } from "../reports/desk/model.mjs";
 import { markdownText as md } from "../reports/writers/markdown.mjs";
 import { forecastLabel, labels, meetingTime } from "./fields.mjs";
 import { sourceStatus } from "./sources.mjs";
-import { history, items, projects, transaction } from "./store.mjs";
+import {
+  fieldSources,
+  history,
+  items,
+  projects,
+  transaction,
+} from "./store.mjs";
 
-function nextActionWording(db, record, events, files) {
-  if (!record.nextAction) return record.nextAction;
-  const file = events.findLast(({ changes }) =>
-    Object.hasOwn(changes, "nextAction"),
-  )?.file;
-  if (!file) return record.nextAction;
-  const status = sourceStatus(db, record.project, file, files);
-  if (status === "current") return record.nextAction;
-  const name = basename(file.path);
-  return status === "changed"
-    ? `「${name}」が更新されています。内容を再確認してから次の行動を決める。`
-    : `「${name}」を参照できません。次の行動の根拠を確認する。`;
+function readField(db, record, field, sources, files) {
+  if (!record[field]) return {};
+  const event = sources.get(field);
+  const citation = `${event.observed} · ${event.source}`;
+  const status = event.file
+    ? sourceStatus(db, record.project, event.file, files)
+    : "current";
+  if (status === "current") return { value: record[field], citation };
+  const name = basename(event.file.path);
+  const review =
+    status === "changed"
+      ? `「${name}」が更新されています。内容を再確認してから次の行動を決める。`
+      : `「${name}」を参照できません。次の行動の根拠を確認する。`;
+  return { review, citation };
 }
 
 export function workDesk(db, project, asOf) {
@@ -31,6 +39,10 @@ export function workDesk(db, project, asOf) {
   const tasks = records.map((record) => {
     const target = `record-${record.project}_${record.item}`;
     const events = history(db, record.project, record.item);
+    const sources = fieldSources(events);
+    const action = readField(db, record, "nextAction", sources, files);
+    const focus = readField(db, record, "focusDate", sources, files);
+    const question = readField(db, record, "question", sources, files);
     const evidence = events.map((event) => ({
       date: event.observed,
       source: event.source,
@@ -46,8 +58,17 @@ export function workDesk(db, project, asOf) {
       stage: record.status,
       owners: [],
       dueDate: record.dueDate,
-      nextAction: nextActionWording(db, record, events, files),
-      question: record.question,
+      nextAction: action.value ?? action.review,
+      actionSource: action.citation,
+      focusDate: focus.value,
+      focusSource: focus.citation,
+      focusReview: focus.review && {
+        date: record.focusDate,
+        note: focus.review,
+      },
+      question: question.value?.text ?? question.value ?? question.review,
+      questionOwner: question.value?.owner,
+      questionSource: question.citation,
       needsDecision: Boolean(record.question),
       // A newer question can invalidate an earlier step. An explicit action
       // recorded with or after that question can proceed while it stays open.
@@ -94,6 +115,17 @@ export function agenda(desk, all = false) {
   const describe = (task, value) =>
     `- **${md(task.title)}** （${md(task.id)}） · ${md(value)}`;
   let shortened = false;
+  function actionRow(task) {
+    const sources = new Set([task.actionSource]);
+    if (task.focusDate === desk.today) sources.add(task.focusSource);
+    const why = [...sources].filter(Boolean).join(" ／ ");
+    return describe(
+      task,
+      [task.nextAction, task.dueDate && `期限 ${task.dueDate}`, why]
+        .filter(Boolean)
+        .join(" · "),
+    );
+  }
   function section(title, rows, empty) {
     const visible = all ? rows : rows.slice(0, 3);
     lines.push(`## ${title}`, "", ...(rows.length ? visible : [empty]), "");
@@ -104,15 +136,22 @@ export function agenda(desk, all = false) {
   }
   section(
     "次にやること",
-    desk.next ? [describe(desk.next, desk.next.nextAction)] : [],
+    desk.next ? [actionRow(desk.next)] : [],
     "着手できる次の行動は未記録です。",
   );
   if (desk.nextReason) lines.push(desk.nextReason, "");
-  if (all && desk.actionable.length > 1)
+  const reviewFocus = desk.tasks.filter(
+    (t) => t.focusReview?.date === desk.today,
+  );
+  if (reviewFocus.length)
     section(
-      "ほかに着手できる作業",
-      desk.actionable.slice(1).map((t) => describe(t, t.nextAction)),
+      "本日の優先指定を再確認",
+      reviewFocus.map((t) =>
+        describe(t, `${t.focusReview.note} · ${t.focusSource}`),
+      ),
     );
+  if (desk.actionable.length > 1)
+    section("ほかに着手できる作業", desk.actionable.slice(1).map(actionRow));
   const datedReminders = [];
   const undatedIntake = [];
   for (const task of desk.tasks) {
@@ -158,9 +197,28 @@ export function agenda(desk, all = false) {
   );
   section(
     "会議で確認すること",
-    desk.questions.map((t) => describe(t, t.question)),
+    desk.questions.map((t) =>
+      describe(
+        t,
+        [
+          t.question,
+          `確認先 · ${t.questionOwner ?? "未記録"}`,
+          t.questionSource,
+        ]
+          .filter(Boolean)
+          .join(" ／ "),
+      ),
+    ),
     "確認事項は未記録です。",
   );
+  const waiting = desk.tasks.filter(
+    (t) => t.stage === "waiting" && !t.question,
+  );
+  if (waiting.length)
+    section(
+      "待機中の作業",
+      waiting.map((t) => describe(t, "確認事項・確認先は未記録")),
+    );
   section(
     "関係者についての仮説",
     desk.tasks

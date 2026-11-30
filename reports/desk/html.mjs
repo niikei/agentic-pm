@@ -88,6 +88,9 @@ function privateNotes(task) {
   const facts = [
     ["会議の時間", task.meetingLabel],
     ["次回確認日", task.followUp],
+    ["優先する日", task.focusDate],
+    ["優先指定の根拠を再確認", task.focusReview?.date],
+    ["確認先", task.question && (task.questionOwner ?? "未記録")],
     ["仮の見通し", task.forecast],
     ["見積もりと前提", task.estimate],
     ["関係者についての仮説", task.hypothesis],
@@ -145,13 +148,16 @@ function register(desk) {
 function questions(desk) {
   const max = Math.max(1, ...desk.questions.map((task) => task.waitHours ?? 0));
   const links = desk.questions.map((task) => {
+    const owner = task.evidence
+      ? `確認先 ${task.questionOwner ?? "未記録"}`
+      : `担当 ${task.owners.join("、") || "未割り当て"}`;
     const waiting =
       task.waitHours === null
         ? "開始時刻は未記録"
         : task.waitHours < 1
           ? "1時間未満"
           : `${task.waitHours}時間`;
-    return `<li><a href="${h(task.url)}"><span class="key">${h(task.id)} · ${due(task)} · 担当 ${h(task.owners.join("、") || "未割り当て")}</span><strong>${h(task.question ?? task.title)}</strong><span aria-hidden="true">↗</span><span class="age"><i aria-hidden="true"><b style="width:${((task.waitHours ?? 0) / max) * 100}%"></b></i>${waiting}</span></a></li>`;
+    return `<li><a href="${h(task.url)}"><span class="key">${h(task.id)} · ${due(task)} · ${h(owner)}</span><strong>${h(task.question ?? task.title)}</strong><span aria-hidden="true">↗</span><span class="age"><i aria-hidden="true"><b style="width:${((task.waitHours ?? 0) / max) * 100}%"></b></i>${waiting}</span></a></li>`;
   });
   return `<section id="questions" class="panel questions"><div class="section-head"><h2>確認事項</h2><span>待ち時間順 · ${links.length}件</span></div>${links.length ? `<ul>${links.join("")}</ul>` : '<p class="empty">確認待ちの印が付いた項目はありません。</p>'}</section>`;
 }
