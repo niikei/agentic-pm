@@ -16,6 +16,12 @@ import { join, parse } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import {
+  boardAgenda,
+  linkBoard,
+  linkedBoards,
+  unlinkBoard,
+} from "../workspace/boards.mjs";
 import { confirmMove, noteChanges } from "../workspace/changes.mjs";
 import { capture, publishCaptured, scanNotes } from "../workspace/intake.mjs";
 import { exportBundle } from "../workspace/okf.mjs";
@@ -1283,4 +1289,101 @@ test("a correction identifies only live fields from the shared source across tea
       fields: ["title", "status", "managerUpdate"],
     },
   ]);
+});
+
+test("nest board links once on an existing desk and keep the library independent", (t) => {
+  const { db, dir } = fixture(t);
+  const parent = "https://github.com/users/example/projects/1";
+  const child = "https://github.com/orgs/other/projects/2";
+  register(db, "delivery", "Delivery", []);
+  register(db, "inbox", "未整理", [dir]);
+  assert.deepEqual(linkedBoards(db), []);
+  assert.throws(() => linkBoard(db, "absent", parent), /Register/);
+  assert.throws(() => linkBoard(db, "delivery", child, parent), /parent/);
+  linkBoard(db, "delivery", parent);
+  linkBoard(db, "delivery", child, parent);
+  linkBoard(
+    db,
+    "delivery",
+    `${child.replace("other", "OTHER")}/views/3?pane=issue`,
+    parent,
+  );
+  assert.equal(linkedBoards(db, "delivery").length, 2);
+  assert.equal(
+    linkedBoards(db).find((row) => row.url === child).parent,
+    parent,
+  );
+  assert.throws(() => linkBoard(db, "delivery", parent, child), /elsewhere/);
+  assert.throws(() => linkBoard(db, "inbox", child), /elsewhere/);
+  assert.throws(
+    () => linkBoard(db, "delivery", parent.replace("github.com", "other.test")),
+    /URL/,
+  );
+  assert.throws(() => unlinkBoard(db, parent), /child/);
+  assert.deepEqual(items(db), []);
+  assert.deepEqual(locate(db, dir), ["inbox"]);
+  assert.equal(unlinkBoard(db, child).removed, true);
+  assert.equal(unlinkBoard(db, child).removed, false);
+  assert.equal(unlinkBoard(db, parent).removed, true);
+});
+
+test("read live assignments, retain both memberships, and isolate an inaccessible board", async (t) => {
+  const { db } = fixture(t);
+  const root = "https://github.com/users/example/projects/1";
+  const child = "https://github.com/orgs/another/projects/2";
+  const offline = "https://github.com/users/example/projects/3";
+  const issue = "https://github.com/example/demo/issues/1";
+  register(db, "delivery", "Delivery", []);
+  linkBoard(db, "delivery", root);
+  linkBoard(db, "delivery", child, root);
+  linkBoard(db, "delivery", offline, child);
+  const boards = linkedBoards(db);
+  let teamExpected = false;
+  let done = false;
+  const read = async (url, filter, _size, after) => {
+    assert.equal(filter, teamExpected ? "is:open" : "is:open assignee:@me");
+    if (url === offline) throw new Error("Private provider error text");
+    const parent = url === root;
+    const nodes = done
+      ? []
+      : after
+        ? [{ id: "hidden", content: null }]
+        : [
+            {
+              id: parent ? "A" : "B",
+              content: { title: "Shared assignment", url: issue },
+              fieldValueByName: { name: parent ? "In progress" : "Review" },
+            },
+          ];
+    const next = !done && parent && !after;
+    return {
+      title: parent ? "Parent" : "Child",
+      items: {
+        totalCount: done ? 0 : parent ? 2 : 1,
+        nodes,
+        pageInfo: { hasNextPage: next, endCursor: next ? "second" : null },
+      },
+    };
+  };
+  const brief = await boardAgenda(boards, {}, read);
+  assert.equal(brief.split(issue).length, 2);
+  assert.match(brief, /In progress.*Review|Review.*In progress/);
+  assert.match(brief, /取得 1 \/ 2/);
+  assert.match(brief, /取得できなかった/);
+  assert.doesNotMatch(brief, /Private provider error text/);
+  teamExpected = true;
+  const full = await boardAgenda(boards, { team: true, all: true }, read);
+  assert.match(full, /チーム全体/);
+  assert.match(full, /取得 2 \/ 2/);
+  assert.match(full, /詳細を参照できない/);
+  done = true;
+  assert.doesNotMatch(
+    await boardAgenda(boards, { team: true }, read),
+    /Shared assignment/,
+  );
+  assert.equal(items(db).length, 0);
+  assert.doesNotMatch(
+    managerBrief(db, undefined, "2026-11-30T00:00:00Z"),
+    /Shared assignment|Parent|Child/,
+  );
 });

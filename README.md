@@ -18,6 +18,8 @@ For a handoff, cite the original decision with a comment permalink or a Markdown
 
 For example, suppose Monday's note forecasts a Friday delivery and Wednesday's minutes move Friday to a review, leaving delivery open. A handoff could say: “Friday is the review. Delivery is undecided (Wednesday minutes, ‘Schedule’). I suggest confirming the delivery forecast at the review.” If the agent has only this repository link, it should ask for the destination record or a shareable excerpt before drawing conclusions about your project.
 
+Use the [project cycle](.agents/skills/github-project-cycle/SKILL.md) within each team repository. For one person's work across several teams, the [private root desk](docs/private-workspace.md#link-existing-projects-to-one-private-desk) can read their existing GitHub Projects and consult a plain reference folder. Give the agent those sources once, then ask “What can I move forward today?”
+
 ## Follow a delivery
 
 Start with the [development board](https://github.com/users/niikei/projects/1). Open an issue to see its outcome, dependencies and review evidence. The [v0.1 scope](https://github.com/niikei/agentic-pm/issues/5) and [candidate handoff](https://github.com/niikei/agentic-pm/issues/7) show the process on this repository.
