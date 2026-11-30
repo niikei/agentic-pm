@@ -651,6 +651,38 @@ test("the private morning agenda honors a dated choice across projects and keeps
   assert.doesNotMatch(updated, /会場係/);
 });
 
+test("the agenda keeps asynchronous check-ins visible before their date", (t) => {
+  const { db } = fixture(t);
+  register(db, "pilot", "試行", []);
+  for (const [item, question] of [
+    ["review", { text: "配布できるか", owner: "担当者" }],
+    ["delivery", undefined],
+  ]) {
+    applyEvents(db, [
+      {
+        ...events[0],
+        item,
+        event: item,
+        changes: {
+          title: item,
+          status: "waiting",
+          followUp: "2026-12-04",
+          ...(question && { question }),
+        },
+      },
+    ]);
+  }
+  const memo = agenda(workDesk(db, "pilot", "2026-12-01T01:00:00Z"));
+  assert.match(memo, /## 確認事項\n/);
+  assert.match(memo, /配布できるか.*確認先 · 担当者.*確認日 2026-12-04/);
+  assert.match(memo, /delivery[^\n]*確認日 2026-12-04/);
+  assert.match(
+    memo,
+    /確認日や確定期限を迎えた作業、案件未整理の作業はありません/,
+  );
+  assert.match(memo, /今後の会議時刻は未記録/);
+});
+
 test("a changed or missing priority or decision source cannot silently guide the next operator", (t) => {
   const { db, dir } = fixture(t);
   register(db, "pilot", "試行", [dir]);
