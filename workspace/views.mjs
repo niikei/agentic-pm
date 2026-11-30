@@ -196,13 +196,14 @@ export function agenda(desk, all = false, hasBoards = false) {
     "今後の会議時刻は未記録です。",
   );
   section(
-    "会議で確認すること",
+    "確認事項",
     desk.questions.map((t) =>
       describe(
         t,
         [
           t.question,
           `確認先 · ${t.questionOwner ?? "未記録"}`,
+          t.followUp && `確認日 ${t.followUp}`,
           t.questionSource,
         ]
           .filter(Boolean)
@@ -217,7 +218,12 @@ export function agenda(desk, all = false, hasBoards = false) {
   if (waiting.length)
     section(
       "待機中の作業",
-      waiting.map((t) => describe(t, "確認事項・確認先は未記録")),
+      waiting.map((t) =>
+        describe(
+          t,
+          t.followUp ? `確認日 ${t.followUp}` : "確認事項・確認先は未記録",
+        ),
+      ),
     );
   section(
     "関係者についての仮説",
