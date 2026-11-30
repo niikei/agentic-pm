@@ -43,12 +43,18 @@ export function buildDesk(snapshot, owner) {
       !(task.decisionBlocksAction ?? task.needsDecision) &&
       !task.unassignedProject,
   );
+  // Stable sorting retains deadline and ID order within each group.
+  actionable.sort(
+    (a, b) => Number(b.focusDate === today) - Number(a.focusDate === today),
+  );
   const next = actionable[0];
   const tied = next
     ? actionable.filter((task) => task.offset === next.offset).length
     : 0;
   let nextReason;
-  if (actionable.length === 1)
+  if (next?.focusDate === today)
+    nextReason = "本日の優先作業として記録されています。";
+  else if (actionable.length === 1)
     nextReason = "着手できる状態で、次の行動まで記録された作業はこの1件です。";
   else if (tied > 1)
     nextReason = `同じ期限条件で着手できる作業が${tied}件あります。案件名・ID順の先頭を表示しています。`;

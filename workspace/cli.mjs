@@ -38,7 +38,11 @@ const usage = `node workspace/cli.mjs WORKSPACE COMMAND [arguments]
   bundles
   desk [PROJECT]
   agenda [PROJECT] [--all]
-  manager [PROJECT]`;
+  manager [PROJECT]
+
+Optional capture fields in changes:
+  focusDate: "YYYY-MM-DD" for an explicitly selected day's priority
+  question: a string, {"text":"...","owner":"..."} for a named contact, or null to clear`;
 const [directory, command, ...args] = process.argv.slice(2);
 function run() {
   if (directory === "--help") return usage;

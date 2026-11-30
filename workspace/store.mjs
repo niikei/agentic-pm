@@ -41,7 +41,18 @@ const fields = {
   },
   summary: text,
   nextAction: text,
-  question: text,
+  focusDate: date,
+  question: {
+    anyOf: [
+      text,
+      {
+        type: "object",
+        required: ["text", "owner"],
+        additionalProperties: false,
+        properties: { text, owner: text },
+      },
+    ],
+  },
   estimate: text,
   hypothesis: text,
   dueDate: date,

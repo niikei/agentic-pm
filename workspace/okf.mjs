@@ -22,6 +22,8 @@ function fieldValue(item, key) {
   if (key === "status") return status[item.status];
   if (key === "meeting") return meetingTime(item.meeting);
   if (key === "forecast") return forecastLabel(item.forecast);
+  if (key === "question" && typeof item.question === "object")
+    return `${item.question.text}（確認先 · ${item.question.owner}）`;
   return item[key];
 }
 

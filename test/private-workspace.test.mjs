@@ -560,6 +560,135 @@ test("refresh a bound OKF project in place, preserve material outside generated 
   assert.throws(() => refreshBundle(db, ordinary, "pilot"), /EEXIST/);
 });
 
+test("the private morning agenda honors a dated choice across projects and keeps the decision with its question", (t) => {
+  const { db, dir, desk } = fixture(t);
+  register(db, "pilot", "試行", []);
+  register(db, "ops", "運営", []);
+  const intake = [
+    events[0],
+    {
+      ...events[0],
+      project: "ops",
+      item: "map",
+      event: "draft-map",
+      changes: {
+        title: "雨天配置図",
+        status: "ready",
+        nextAction: "動線を描く",
+      },
+    },
+    {
+      ...events[0],
+      project: "ops",
+      item: "send",
+      event: "send-map",
+      changes: {
+        title: "配置図配布",
+        status: "waiting",
+        focusDate: "2026-12-01",
+        question: { text: "配ってよいか", owner: "会場係" },
+      },
+    },
+  ];
+  applyEvents(db, intake);
+  const priority = {
+    ...intake[1],
+    event: "priority-today",
+    base: 1,
+    observed: "2026-12-01",
+    source: "朝会・本日の優先",
+    changes: { focusDate: "2026-12-01" },
+  };
+  applyEvents(db, [priority]);
+  assert.equal(applyEvents(db, [priority])[0].replay, true);
+  const during = workDesk(db, undefined, "2026-12-01T14:59:59Z");
+  assert.equal(during.next.title, "雨天配置図");
+  assert.match(during.nextReason, /本日の優先/);
+  const memo = agenda(during);
+  for (const phrase of [
+    "朝会・本日の優先",
+    "動線を描く",
+    "ほかに着手できる作業",
+    "期限 2026-12-02",
+    "確認先 · 会場係",
+  ])
+    assert.ok(memo.includes(phrase));
+  assert.doesNotMatch(
+    managerBrief(db, undefined, "2026-12-01T14:59:59Z"),
+    /会場係|朝会・本日の優先/,
+  );
+  const html = readFileSync(
+    publishView(db, desk, "desk", undefined, "2026-12-01T14:59:59Z"),
+    "utf8",
+  );
+  assert.match(html, /<h3>動線を描く<\/h3>/);
+  assert.match(html, /確認先 会場係/);
+  const target = join(dir, "export");
+  exportBundle(db, target, "ops");
+  assert.match(
+    readFileSync(join(target, "p-ops_i-send.md"), "utf8"),
+    /配ってよいか（確認先 · 会場係）/,
+  );
+  const tomorrow = workDesk(db, undefined, "2026-12-01T15:00:00Z");
+  assert.equal(tomorrow.next.title, intake[0].changes.title);
+  assert.ok(tomorrow.actionable.some((t) => t.title === "雨天配置図"));
+  applyEvents(db, [
+    {
+      ...intake[2],
+      event: "new-question",
+      base: 1,
+      changes: { question: "会場はどこか" },
+    },
+  ]);
+  const updated = agenda(workDesk(db, "ops", "2026-12-02T00:00:00Z"));
+  assert.match(updated, /会場はどこか.*確認先 · 未記録/);
+  assert.doesNotMatch(updated, /会場係/);
+});
+
+test("a changed or missing priority or decision source cannot silently guide the next operator", (t) => {
+  const { db, dir } = fixture(t);
+  register(db, "pilot", "試行", [dir]);
+  const note = join(dir, "meeting.md");
+  writeFileSync(note, "Decision at the morning meeting.");
+  const file = inspectSource(db, note, "pilot").file;
+  applyEvents(db, [
+    events[0],
+    {
+      ...events[0],
+      event: "add-task",
+      item: "second",
+      changes: { title: "次の草案", status: "ready", nextAction: "作図する" },
+    },
+    {
+      ...events[0],
+      event: "prioritize",
+      item: "second",
+      base: 1,
+      file,
+      changes: { focusDate: "2026-12-01" },
+    },
+    {
+      ...events[0],
+      event: "ask-lead",
+      item: "decision",
+      file,
+      changes: {
+        title: "承認",
+        status: "waiting",
+        question: { text: "送付可否", owner: "リーダー" },
+      },
+    },
+  ]);
+  const state = () => workDesk(db, "pilot", "2026-12-01T00:00:00Z");
+  assert.equal(state().next.title, "次の草案");
+  writeFileSync(note, "Revised at lunch.");
+  assert.equal(state().next.title, events[0].changes.title);
+  assert.match(agenda(state()), /本日の優先指定を再確認/);
+  assert.doesNotMatch(agenda(state()), /リーダー|送付可否/);
+  rmSync(note);
+  assert.match(agenda(state()), /参照できません/);
+});
+
 test("a portfolio check-in shows a bounded sample, explains ties and retains a complete agenda", (t) => {
   const { db } = fixture(t);
   register(db, "pilot", "試行", []);
