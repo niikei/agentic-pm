@@ -96,6 +96,14 @@ Use the project registry to select the authorized checkout for a coding task. Re
 
 For a GitHub-managed item, inspect the native issue or PR in its repository. For example, `gh issue view ISSUE_URL --json title,state,url,updatedAt` reads an issue without a local clone. Include the selected HTTPS URL in the optional event-level `permalink` field. The private desk opens it from the evidence list, and the OKF concept includes it as a source. Recheck the native record before changing shared status. Use a stable URL intended for the reader. An agent may also use selected local files without a GitHub account or network connection.
 
+## Read an update from chat, mail or a calendar
+
+Use the host’s approved read connection. Start with the named conversation, mail thread, or a bounded calendar window in the operator’s timezone. Open a relevant record to confirm who said what and when. A chat list, mail count or event title alone gives incomplete evidence. If one source is unavailable, continue with the others and say which were checked. A selected excerpt can also be used offline.
+
+For each relevant update, run `lookup SOURCE_KEY_OR_PERMALINK [PROJECT]`. It searches exact identifiers across the private event history and returns the current items, including completed ones. Choose the matching commitment from the returned rows and read its history. A conversation can support several independent actions. If lookup is empty, compare the current items and source wording before creating an item. Older captures with only a human-readable label require this comparison.
+
+Use a shareable HTTPS `permalink` or add an optional event-level `sourceKey` such as `calendar:pilot:occurrence-17`. Include the account or calendar and the occurrence identifier when separate instances matter. Keep the same key across edits. An event ID identifies one observation and changes for a new correction. Replay that event ID for an identical retry. Keep only the facts needed by the desk in the source label and changed fields. Store confirmations, proposed actions and meeting times according to the evidence. An intake reads the selected source and updates the private desk. Changes to mail, attendees or team boards need their own request.
+
 ## Recheck a note that keeps changing
 
 For an explicitly selected local file, the agent can run `inspect` before reading it. The command returns matching project IDs and a `file` object containing the canonical path and SHA-256 fingerprint. Include that object in an update alongside a human-readable source locator, such as a heading, slide, cell or screenshot date. Intake rejects a new update if the selected file changed since inspection. Chat and pasted text can use a source label alone.
