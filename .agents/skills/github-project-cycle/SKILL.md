@@ -33,6 +33,8 @@ gh api --paginate 'repos/OWNER/REPO/issues/NUMBER/dependencies/blocked_by?per_pa
 
 ## Generate a daily plan
 
+If the adopting Project uses a dated roadmap, read its scheduling fields alongside priority and dependencies. Identify whether the next date means a forecast, a confirmed commitment or a check-in. When replanning, update the existing item, record the reason on the issue and clear withdrawn dates. Keep undated work discoverable in triage. Only change an approved deadline with authority from its owner.
+
 Take `OWNER/REPO` from the GitHub issue or repository URL for the authorized work. In a checkout with both fork and upstream remotes, the GitHub CLI default can point to either repository. Use the chosen slug in the repository and milestone queries, and its `OWNER` in the Project lookup. Confirm the repository is public and choose the Project and milestone to plan.
 
 ```sh

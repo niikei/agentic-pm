@@ -48,6 +48,31 @@ In the browser, use **Add sub-issue** on the parent for accepted work. Attach ea
    the parent's sub-issue count and the dependent issue's open blockers. Follow the
    repository’s merge policy. The maintainer approves releases. [Contributor workflow](../CONTRIBUTING.md#public-review-workflow)
 
+## Maintain the schedule
+
+Use the [Roadmap](https://github.com/users/niikei/projects/1/views/3) during planning. It shows Project items with a **Schedule basis**. Open an issue to read the supporting decision. Work with no known date stays in [Issue triage](https://github.com/users/niikei/projects/1/views/2). Dependencies still determine what can start.
+
+| Schedule basis | What belongs on the timeline                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Forecast       | A provisional window. Record the assumption on the issue, including when an agent proposed the estimate.                             |
+| Confirmed      | An agreed meeting, deadline or delivery window. Link the decision. Changing an approved date requires the relevant owner's approval. |
+| Check-in       | The date someone should look again, such as checking an upstream release. The delivery date can remain unknown.                      |
+
+Set **Start date** and **Target date** for a window. For a single meeting or check-in, set only **Target date**. Keep distinct events on their own items when they have separate outcomes. Leave unknown endpoints empty. In an adopting Project, create the two Date fields and the single-select **Schedule basis**, add a Roadmap view filtered to `has:schedule-basis`, choose both axes under **Date fields**, then save the view. Verify a dated bar after reopening it. [GitHub's roadmap settings](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-the-roadmap-layout).
+
+At intake or when the plan changes, update the existing item's fields in the Project sidebar. Record what changed and why on the issue. Clear a withdrawn date, and clear **Schedule basis** when both dates are unknown. At the next planning review, inspect elapsed forecasts and check-ins, record the outcome, and set another date only if the evidence supports it.
+
+An agent with Project write access can make the same edits with GitHub CLI. Set `issue_url` to the issue being scheduled and `review_date` to its agreed check-in in `YYYY-MM-DD` format. Substitute the adopting Project's owner and number.
+
+```sh
+gh project item-edit 1 --owner niikei --url "$issue_url" --field "Target date" --value "$review_date"
+gh project item-edit 1 --owner niikei --url "$issue_url" --field "Schedule basis" --value "Check-in"
+gh project item-list 1 --owner niikei --query 'has:schedule-basis' --limit 100 --format json \
+  --jq '.items[] | [.content.number, .title, .["start date"], .["target date"], .["schedule basis"]] | @tsv'
+```
+
+To withdraw a date, use the same edit command with `--clear` in place of `--value "$review_date"`. Re-read the issue's fields after a partial edit or retry. The [rollout issue](https://github.com/niikei/agentic-pm/issues/152) records a withdrawn forecast and the public-view verification.
+
 ## Generate a progress report
 
 For a routine update, open the Project, read the issue titles and Status, and
