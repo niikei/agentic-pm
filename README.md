@@ -2,6 +2,20 @@
 
 An agent-agnostic reference implementation for AI-native project management on GitHub. GitHub Issues hold the work breakdown, acceptance criteria and decisions. GitHub Projects tracks delivery status. An agent can resume work from those records using the standard GitHub CLI.
 
+## Use this link with your own project
+
+Give your agent the repository link and one question about your project. For a first pass, all it needs is the ability to read this page and the destination records you select. Paste this prompt and fill in the brackets:
+
+> Read <https://github.com/niikei/agentic-pm> as a reference. My project is [repository, issue, or folder of notes you may read]. Help me answer [one question]. Choose one practice from its “Use this link with your own project” section and apply it to my project's current records. Give me the answer, the source that supports it, and one proposed next action. Flag anything the records leave open. Use my team's status names and approval rules. Return the draft here and keep the source records as they are.
+
+| Your question                                      | First pass in your project                                                                                                                                                                                                                           |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What can move on this issue?                       | Read the issue, its latest decision, and any recorded prerequisites or linked PR. Check its Project status if visible. Name a next action that fits that evidence. [GitHub handoff](.agents/skills/github-project-cycle/SKILL.md#resume-from-github) |
+| What did we decide, and when should I check again? | Compare the dated passages in the selected notes. Cite the file and heading for the latest decision, what it supersedes and any agreed check-in. [Decision note](#start-private-work-with-one-decision-note)                                         |
+| What should my manager hear this week?             | Read the last update and the decisions since then. Draft the change, its effect and any decision the reader needs to make. Use sources that reader may see. [Writing brief](.agents/skills/project-materials/SKILL.md#compose-for-the-reader)        |
+
+For example, suppose Monday's note forecasts a Friday delivery and Wednesday's minutes move Friday to a review, leaving delivery open. A handoff could say: “Friday is the review. Delivery is undecided (Wednesday minutes, ‘Schedule’). I suggest confirming the delivery forecast at the review.” If the agent has only this repository link, it should ask for the destination record or a shareable excerpt before drawing conclusions about your project.
+
 ## Follow a delivery
 
 Start with the [development board](https://github.com/users/niikei/projects/1). Open an issue to see its outcome, dependencies and review evidence. The [v0.1 scope](https://github.com/niikei/agentic-pm/issues/5) and [candidate handoff](https://github.com/niikei/agentic-pm/issues/7) show the process on this repository.
