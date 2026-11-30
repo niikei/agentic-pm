@@ -6,13 +6,13 @@ An agent-agnostic reference implementation for AI-native project management on G
 
 Open one work folder in your approved AI, or attach a recent work note. Paste this as your first message:
 
-> Use <https://github.com/niikei/agentic-pm> as a guide. Start my personal work desk from this folder and tell me what I can do first today.
+> Use <https://github.com/niikei/agentic-pm> as a guide. Start my private OKF work desk for this folder. What can I do first today?
 
 For the agent receiving this request:
 
 1. Look inside the folder the operator selected. Find where current work and decisions live. Check recent notes alongside relevant repository records. A library can contain both reference material and commitments. Compare older tasks with later decisions and follow an existing issue link when it is within scope. If only the guide is visible, ask for one work folder or note.
 2. Give one action the operator can take now, cite the record and name any separate decision still pending. Use the team's vocabulary. Keep uncertain ownership open. If the records support no action, say what is missing.
-3. For ongoing use, open the operator's existing private desk or follow the [private desk setup](docs/private-workspace.md#set-up-on-windows) to create one outside Git using available, approved tools. Capture the personal action with its source once and tell the operator which folder to reopen. If setup is unavailable, give the first answer from the selected records and use a private decision note when a writable personal location is available.
+3. For ongoing use, open the operator's existing private desk or follow the [private desk setup](docs/private-workspace.md#set-up-on-windows) to create one outside Git using available, approved tools. Capture the personal action with its source once. Verify its entry in the project’s OKF index and tell the operator which private folder to reopen. If setup is unavailable, give the first answer from the selected records. Use a private decision note when a writable personal location is available and tell the operator which form was saved.
 
 Next time, open the desk and say “What should I start with today?” During the day, an update such as “The draft is finished and Lee is reviewing it” gives the agent what it needs to update the same item.
 
