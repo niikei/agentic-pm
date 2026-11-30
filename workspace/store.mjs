@@ -97,6 +97,7 @@ const validateEvent = ajv.compile({
     observed: { type: "string", format: "date" },
     source: text,
     permalink: { type: "string", format: "permalink" },
+    sourceKey: text,
     file: {
       type: "object",
       required: ["path", "sha256"],
@@ -287,14 +288,29 @@ export function recordEvents(db, events) {
   });
 }
 
-export function items(db, project) {
+export function items(db, project, sourceIdentifier) {
   if (project && !db.prepare("SELECT 1 FROM projects WHERE id=?").get(project))
     throw new Error("Unknown project.");
+  const args = [project ?? null, project ?? null];
+  let sourceFilter = "";
+  if (sourceIdentifier !== undefined) {
+    if (!sourceIdentifier.trim())
+      throw new Error("Supply a source key or permalink.");
+    sourceFilter = `AND (project, item) IN (
+      SELECT project, item FROM events
+      WHERE json_extract(payload, '$.sourceKey') = ?
+         OR json_extract(payload, '$.permalink') = ?
+    )`;
+    args.push(sourceIdentifier, sourceIdentifier);
+  }
   const rows = db
     .prepare(
-      `SELECT project,item,revision,payload,state FROM events AS e WHERE (? IS NULL OR project=?) AND NOT EXISTS (SELECT 1 FROM events newer WHERE newer.project=e.project AND newer.item=e.item AND newer.revision>e.revision) ORDER BY project,item`,
+      `SELECT project,item,revision,payload,state FROM events AS e
+       WHERE (? IS NULL OR project=?) ${sourceFilter}
+         AND NOT EXISTS (SELECT 1 FROM events newer WHERE newer.project=e.project AND newer.item=e.item AND newer.revision>e.revision)
+       ORDER BY project,item`,
     )
-    .all(project ?? null, project ?? null);
+    .all(...args);
   return rows.map((row) => {
     const { source, observed } = JSON.parse(row.payload);
     return {

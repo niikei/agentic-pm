@@ -42,6 +42,7 @@ const usage = `node workspace/cli.mjs WORKSPACE COMMAND [arguments]
   apply UPDATE_FILE
   items [PROJECT]
   history PROJECT ITEM
+  lookup SOURCE_KEY_OR_PERMALINK [PROJECT]
   okf NEW_DIRECTORY [PROJECT]
   okf-refresh DIRECTORY PROJECT
   bundles
@@ -142,6 +143,10 @@ async function run() {
             };
           }
         }
+        break;
+      case "lookup":
+        if (args.length === 1 || args.length === 2)
+          return items(db, args[1], args[0]);
         break;
       case "items":
         if (args.length <= 1) return items(db, args[0]);

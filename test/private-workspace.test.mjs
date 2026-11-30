@@ -1387,3 +1387,48 @@ test("read live assignments, retain both memberships, and isolate an inaccessibl
     /Shared assignment|Parent|Child/,
   );
 });
+
+test("look up a source across revisions and projects without conflating work", (t) => {
+  const { db } = fixture(t);
+  register(db, "pilot", "Pilot", []);
+  register(db, "support", "Support", []);
+  const original = { ...events[0], permalink: "https://example.org/mail/1" };
+  const key = "calendar:pilot:occurrence-17";
+  const correction = {
+    ...original,
+    event: "corrected",
+    base: 1,
+    source: "A later chat",
+    changes: { status: "done" },
+    sourceKey: key,
+  };
+  delete correction.permalink;
+  applyEvents(db, [
+    original,
+    correction,
+    { ...original, event: "also-support", project: "support", item: "other" },
+    {
+      ...original,
+      event: "same-title",
+      item: "different",
+      permalink: "https://example.org/mail/2",
+    },
+  ]);
+  assert.deepEqual(
+    items(db, undefined, original.permalink).map((x) => [
+      x.project,
+      x.item,
+      x.revision,
+      x.status,
+    ]),
+    [
+      ["pilot", original.item, 2, "done"],
+      ["support", "other", 1, original.changes.status],
+    ],
+  );
+  assert.equal(items(db, "pilot", key)[0].item, original.item);
+  assert.deepEqual(items(db, "support", key), []);
+  assert.deepEqual(items(db, undefined, "https://example.org/mail"), []);
+  assert.throws(() => items(db, undefined, " "), /source key/);
+  assert.ok(applyEvents(db, [correction])[0].replay);
+});
